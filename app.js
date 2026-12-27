@@ -229,10 +229,20 @@
     };
   }
 
+  let lastCanvasW = 0;
+  let lastCanvasH = 0;
+
   function resizeCanvas() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (isRecordingVlog && Math.abs(vw - lastCanvasW) < 4) {
+      return;
+    }
+    lastCanvasW = vw;
+    lastCanvasH = vh;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.width = Math.floor(vw * dpr);
+    canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -257,12 +267,20 @@
   });
 
   let lastTime = performance.now();
+  let lastBgDraw = 0;
   let elapsed = 0;
 
   function renderBackground(now) {
     const dt = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
     elapsed += dt;
+
+    // While recording video on mobile/desktop, throttle background redraws so video stays lag-free
+    if (isRecordingVlog && now - lastBgDraw < 140) {
+      requestAnimationFrame(renderBackground);
+      return;
+    }
+    lastBgDraw = now;
 
     // Smooth pointer easing
     pointerX += (pointerTargetX - pointerX) * 0.06;
@@ -283,7 +301,7 @@
       ctx.save();
       ctx.translate(offsetX, offsetY);
       ctx.fillStyle = seamlessPattern;
-      ctx.fillRect(0, 0, vw + patternW * 2, vh + patternH * 2);
+      ctx.fillRect(-offsetX, -offsetY, vw, vh);
       ctx.restore();
 
       // Gentle warm cream shimmer motes floating horizontally
@@ -1026,8 +1044,12 @@
       if (boothStream) {
         boothStream.getTracks().forEach((tr) => tr.stop());
       }
+      if (vlogStream) {
+        vlogStream.getTracks().forEach((tr) => tr.stop());
+        vlogStream = null;
+      }
       boothStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+        video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1080 } },
         audio: false,
       });
 
@@ -1144,7 +1166,7 @@
 
   async function captureBoothPicture() {
     const outW = 960;
-    const outH = 720;
+    const outH = 960;
     boothCapturedCanvas.width = outW;
     boothCapturedCanvas.height = outH;
     const bctx = boothCapturedCanvas.getContext("2d");
@@ -1270,9 +1292,9 @@
     boothSaveBtn.addEventListener("click", () => {
       if (!boothCapturedCanvas || boothCapturedCanvas.hidden) return;
 
-      // Composite full Polaroid keepsake with BY RIDDY credit
+      // Composite full 1:1 Polaroid keepsake with BY RIDDY credit
       const printW = 1040;
-      const printH = 920;
+      const printH = 1140;
       const printCanvas = document.createElement("canvas");
       printCanvas.width = printW;
       printCanvas.height = printH;
@@ -1284,18 +1306,18 @@
       pctx.lineWidth = 4;
       pctx.strokeRect(2, 2, printW - 4, printH - 4);
 
-      pctx.drawImage(boothCapturedCanvas, 40, 40, 960, 720);
+      pctx.drawImage(boothCapturedCanvas, 40, 40, 960, 960);
 
       pctx.fillStyle = "#25303d";
       pctx.font = '400 54px "Pinyon Script", Georgia, cursive';
       pctx.textBaseline = "middle";
       pctx.textAlign = "left";
-      pctx.fillText("Happy Birthday, Zohra!", 48, 840);
+      pctx.fillText("Happy Birthday, Zohra!", 48, 1068);
 
       pctx.fillStyle = "#46688e";
       pctx.font = '700 22px "Playfair Display", Georgia, serif';
       pctx.textAlign = "right";
-      pctx.fillText("BY RIDDY", printW - 48, 842);
+      pctx.fillText("BY RIDDY", printW - 48, 1070);
 
       const link = document.createElement("a");
       link.download = "happy-birthday-zohra-by-riddy.png";
@@ -1530,6 +1552,12 @@
     return `${m}:${s}`;
   }
 
+  const vlogGamePopup = document.getElementById("vlog-game-popup");
+  if (vlogGamePopup) {
+    vlogGamePopup.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+    vlogGamePopup.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+
   function showFilterPopup(popped) {
     if (!vlogFilterHud) return;
     vlogFilterHud.hidden = false;
@@ -1542,6 +1570,30 @@
     }
   }
 
+  function drawWrappedCenteredText(vctx, text, cx, startY, maxWidth, lineHeight, maxLines = 2) {
+    const clean = (text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    const words = clean.split(" ");
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (vctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+        if (lines.length >= maxLines - 1) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && lines.length < maxLines) {
+      lines.push(line);
+    }
+    lines.forEach((ln, idx) => {
+      vctx.fillText(ln, cx, startY + idx * lineHeight);
+    });
+  }
+
   function drawVlogFilterComposite(vctx, w, h) {
     // Frame border
     vctx.strokeStyle = "rgba(255, 253, 244, 0.5)";
@@ -1552,9 +1604,9 @@
     const drawPill = (text, x, y, alignRight) => {
       vctx.save();
       vctx.font = '700 14px "Playfair Display", Georgia, serif';
-      const tw = vctx.measureText(text).width + 26;
+      const tw = vctx.measureText(text).width + 24;
       const px = alignRight ? x - tw : x;
-      vctx.fillStyle = "rgba(255, 253, 244, 0.88)";
+      vctx.fillStyle = "rgba(255, 253, 244, 0.9)";
       vctx.strokeStyle = "rgba(110, 147, 188, 0.45)";
       vctx.lineWidth = 1.5;
       vctx.beginPath();
@@ -1573,13 +1625,13 @@
 
     // Bottom popped-up Game Filter HUD card
     if (vlogFilterHud && vlogFilterHud.classList.contains("is-popped")) {
-      const cardW = Math.min(540, w - 64);
-      const cardH = 122;
+      const cardW = Math.min(580, w - 48);
+      const cardH = 148;
       const cx = (w - cardW) / 2;
       const cy = h - cardH - 18;
 
       vctx.save();
-      vctx.fillStyle = "rgba(255, 253, 244, 0.92)";
+      vctx.fillStyle = "rgba(255, 253, 244, 0.94)";
       vctx.strokeStyle = "rgba(110, 147, 188, 0.6)";
       vctx.lineWidth = 2;
       vctx.beginPath();
@@ -1592,44 +1644,40 @@
 
       if (!isAgeLockedInFilter) {
         vctx.fillStyle = "#25303d";
-        vctx.font = '700 18px "Playfair Display", Georgia, serif';
-        vctx.fillText("Choose Your Birthday Age", w / 2, cy + 28);
+        vctx.font = '700 20px "Playfair Display", Georgia, serif';
+        vctx.fillText("Choose Your Birthday Age", w / 2, cy + 30);
 
         vctx.fillStyle = "#46688e";
-        vctx.font = '700 34px "Playfair Display", Georgia, serif';
-        vctx.fillText(String(selectedAge), w / 2, cy + 68);
+        vctx.font = '700 38px "Playfair Display", Georgia, serif';
+        vctx.fillText(String(selectedAge), w / 2, cy + 78);
 
         vctx.fillStyle = "#6c7a89";
-        vctx.font = 'italic 14px Georgia, serif';
-        vctx.fillText(ageFact ? ageFact.textContent : "Pick your age!", w / 2, cy + 102);
+        vctx.font = 'italic 15px Georgia, serif';
+        drawWrappedCenteredText(vctx, ageFact ? ageFact.textContent : "Pick your age!", w / 2, cy + 122, cardW - 36, 18, 1);
       } else if (activeGameMode === "hunt") {
         vctx.fillStyle = "#46688e";
-        vctx.font = '700 15px "Playfair Display", Georgia, serif';
-        vctx.fillText(`Age ${selectedAge} · Lucky Number Hunt (1–${selectedAge})`, w / 2, cy + 26);
+        vctx.font = '700 16px "Playfair Display", Georgia, serif';
+        vctx.fillText(`Age ${selectedAge} · Lucky Number Hunt (1–${selectedAge})`, w / 2, cy + 28);
 
         vctx.fillStyle = "#25303d";
-        vctx.font = '16px "EB Garamond", Georgia, serif';
-        const promptTxt = huntPrompt ? huntPrompt.textContent.trim() : "";
-        vctx.fillText(promptTxt, w / 2, cy + 58);
+        vctx.font = '17px "EB Garamond", Georgia, serif';
+        drawWrappedCenteredText(vctx, huntPrompt ? huntPrompt.textContent : "", w / 2, cy + 62, cardW - 36, 20, 2);
 
         vctx.fillStyle = "#46688e";
-        vctx.font = 'italic 15px Georgia, serif';
-        const fb = huntFeedback ? huntFeedback.textContent.trim() : "";
-        vctx.fillText(fb, w / 2, cy + 92);
+        vctx.font = 'italic 16px Georgia, serif';
+        drawWrappedCenteredText(vctx, huntFeedback ? huntFeedback.textContent : "", w / 2, cy + 114, cardW - 36, 18, 1);
       } else {
         vctx.fillStyle = "#46688e";
-        vctx.font = '700 15px "Playfair Display", Georgia, serif';
-        vctx.fillText(`Age ${selectedAge} · Birthday Mind Reader`, w / 2, cy + 26);
+        vctx.font = '700 16px "Playfair Display", Georgia, serif';
+        vctx.fillText(`Age ${selectedAge} · Birthday Mind Reader`, w / 2, cy + 28);
 
         vctx.fillStyle = "#25303d";
-        vctx.font = '16px "EB Garamond", Georgia, serif';
-        const stepTxt = mindStepText ? mindStepText.textContent.trim() : "";
-        vctx.fillText(stepTxt.slice(0, 62), w / 2, cy + 58);
+        vctx.font = '17px "EB Garamond", Georgia, serif';
+        drawWrappedCenteredText(vctx, mindStepText ? mindStepText.textContent : "", w / 2, cy + 60, cardW - 36, 21, 2);
 
         vctx.fillStyle = "#46688e";
-        vctx.font = 'italic 15px Georgia, serif';
-        const mfb = mindFeedback ? mindFeedback.textContent.trim() : "";
-        vctx.fillText(mfb, w / 2, cy + 92);
+        vctx.font = 'italic 16px Georgia, serif';
+        drawWrappedCenteredText(vctx, mindFeedback ? mindFeedback.textContent : "", w / 2, cy + 118, cardW - 36, 18, 1);
       }
       vctx.restore();
     }
@@ -1642,12 +1690,16 @@
     }
 
     try {
+      if (boothStream) {
+        boothStream.getTracks().forEach((tr) => tr.stop());
+        boothStream = null;
+      }
       if (vlogStream) {
         vlogStream.getTracks().forEach((tr) => tr.stop());
       }
       try {
         vlogStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 720 } },
           audio: true,
         });
       } catch {
@@ -1684,21 +1736,31 @@
     // Pop up the Age & Number Game filter directly onto the video screen!
     showFilterPopup(true);
 
-    // Build 30fps composite canvas stream (video + popping game filter + mic audio)
+    // Build 1:1 30fps composite canvas stream (video + popping game filter + mic audio)
+    const VLOG_SIZE = 720;
     const compCanvas = document.createElement("canvas");
-    compCanvas.width = 960;
-    compCanvas.height = 600;
-    const compCtx = compCanvas.getContext("2d");
+    compCanvas.width = VLOG_SIZE;
+    compCanvas.height = VLOG_SIZE;
+    const compCtx = compCanvas.getContext("2d", { alpha: false });
 
-    const drawLoop = () => {
-      if (!isRecordingVlog) return;
-      if (vlogLiveVideo && vlogLiveVideo.videoWidth > 0) {
-        drawCoverImage(compCtx, vlogLiveVideo, vlogLiveVideo.videoWidth, vlogLiveVideo.videoHeight, 960, 600, true);
+    const renderCompositeFrame = () => {
+      if (vlogLiveVideo && vlogLiveVideo.readyState >= 2 && vlogLiveVideo.videoWidth > 0) {
+        drawCoverImage(compCtx, vlogLiveVideo, vlogLiveVideo.videoWidth, vlogLiveVideo.videoHeight, VLOG_SIZE, VLOG_SIZE, true);
       } else {
         compCtx.fillStyle = "#fdf7dc";
-        compCtx.fillRect(0, 0, 960, 600);
+        compCtx.fillRect(0, 0, VLOG_SIZE, VLOG_SIZE);
       }
-      drawVlogFilterComposite(compCtx, 960, 600);
+      drawVlogFilterComposite(compCtx, VLOG_SIZE, VLOG_SIZE);
+    };
+
+    renderCompositeFrame();
+    let lastCompositeMs = performance.now();
+    const drawLoop = (now) => {
+      if (!isRecordingVlog) return;
+      if (now - lastCompositeMs >= 32) {
+        lastCompositeMs = now;
+        renderCompositeFrame();
+      }
       vlogCompositeRaf = requestAnimationFrame(drawLoop);
     };
 
@@ -1711,10 +1773,10 @@
 
     recordedChunks = [];
     const candidates = [
-      { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
       { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
-      { mime: "video/webm", ext: "webm" },
       { mime: "video/mp4", ext: "mp4" },
+      { mime: "video/webm", ext: "webm" },
+      { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
     ];
     let chosen = { mime: "", ext: "webm" };
     for (const c of candidates) {
@@ -1725,9 +1787,16 @@
     }
 
     recordedExt = chosen.ext;
-    mediaRecorder = chosen.mime
-      ? new MediaRecorder(streamToRecord, { mimeType: chosen.mime })
-      : new MediaRecorder(streamToRecord);
+    try {
+      const recOpts = chosen.mime
+        ? { mimeType: chosen.mime, videoBitsPerSecond: 1500000 }
+        : { videoBitsPerSecond: 1500000 };
+      mediaRecorder = new MediaRecorder(streamToRecord, recOpts);
+    } catch {
+      mediaRecorder = chosen.mime
+        ? new MediaRecorder(streamToRecord, { mimeType: chosen.mime })
+        : new MediaRecorder(streamToRecord);
+    }
 
     mediaRecorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) {
@@ -1769,8 +1838,8 @@
     if (bgMusic && !bgMusic.paused) bgMusic.pause();
     if (collageMusic && !collageMusic.paused) collageMusic.pause();
 
-    drawLoop();
-    mediaRecorder.start(250);
+    vlogCompositeRaf = requestAnimationFrame(drawLoop);
+    mediaRecorder.start(500);
     vlogStartMs = Date.now();
     if (vlogTimerEl) vlogTimerEl.textContent = "00:00";
     if (vlogRecBadge) vlogRecBadge.hidden = false;
