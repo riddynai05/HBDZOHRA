@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LOVE YOU ZOHRA!</title>
+  <meta name="description" content="A classic horizontal keepsake website dedicated to Zohra." />
+
+  <!-- Classic Editorial Serif & Calligraphic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-diary-locked">
+  <!-- Animated Moving Background Layer (given gingham & blue-bow artwork) -->
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-atmosphere" aria-hidden="true"></div>
+
+  <!-- Floating Ribbon Wishes Layer -->
+  <div id="wishes-layer" class="wishes-layer" aria-hidden="true"></div>
+
+  <!-- Soft depth shadow beneath the crumpling paper ball -->
+  <div id="paper-ball-shadow" class="paper-ball-shadow" aria-hidden="true"></div>
+
+  <!-- SVG Turbulence Filter for Organic Paper Wrinkles -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="paper-crumple-filter" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.017 0.022"
+          numOctaves="3"
+          seed="7"
+          result="noise"
+        />
+        <feDisplacementMap
+          id="paper-displace-map"
+          in="SourceGraphic"
+          in2="noise"
+          scale="0"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Fixed Classic Top Header -->
+  <header class="site-header">
+    <a href="#cover" class="brand-mark" data-target="0">
+      <span class="brand-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 40" class="bow-svg bow-svg--sm">
+          <path d="M32 20 C22 8, 8 10, 12 20 C16 28, 26 24, 32 20 Z" />
+          <path d="M32 20 C42 8, 56 10, 52 20 C48 28, 38 24, 32 20 Z" />
+          <path d="M31 22 C26 28, 22 34, 18 37" />
+          <path d="M33 22 C38 28, 42 34, 46 37" />
+          <circle cx="32" cy="20" r="3.2" class="bow-knot" />
+        </svg>
+      </span>
+      <span class="brand-title">LOVE YOU ZOHRA!</span>
+    </a>
+  </header>
+
+  <!-- Continuous Background Soundtracks -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/theme-track.webm" type="audio/webm" />
+    <source src="assets/theme-track.m4a" type="audio/mp4" />
+  </audio>
+  <audio id="collage-music" preload="auto">
+    <source src="assets/collage-song.webm" type="audio/webm" />
+  </audio>
+
+  <!-- Main Horizontal Scrolling Stage -->
+  <main id="horizontal-track" class="horizontal-track" tabindex="0" aria-label="Horizontal Keepsake Pages">
+    <!-- PANEL I: COVER (DIARY LOCK) -->
+    <section id="cover" class="panel panel--cover" data-panel="0">
+      <article class="stationery-card stationery-card--hero stationery-card--diary">
+        <div class="card-double-border">
+          <div class="ornament-bow" aria-hidden="true">
+            <svg viewBox="0 0 120 68" class="bow-svg bow-svg--lg">
+              <path d="M60 32 C42 10, 14 14, 22 32 C28 46, 48 40, 60 32 Z" />
+              <path d="M60 32 C78 10, 106 14, 98 32 C92 46, 72 40, 60 32 Z" />
+              <path d="M58 35 C49 47, 42 56, 35 63" />
+              <path d="M62 35 C71 47, 78 56, 85 63" />
+              <circle cx="60" cy="32" r="5" class="bow-knot" />
+            </svg>
+          </div>
+
+          <h1 class="hero-title">FOR ZOHRA</h1>
+
+          <p class="diary-date" aria-label="Date: 04.01.2027">04.01.2027</p>
+
+          <div class="classic-rule" aria-hidden="true">
+            <span></span><em>✦</em><span></span>
+          </div>
+
+          <div id="diary-lock-box" class="diary-lock-box">
+            <div class="diary-clasp" aria-hidden="true">
+              <svg viewBox="0 0 80 80" class="key-emblem" id="diary-key-icon">
+                <circle cx="40" cy="40" r="34" class="clasp-ring" />
+                <circle cx="40" cy="33" r="6.5" class="keyhole-top" />
+                <path d="M36.5 38 L43.5 38 L45 53 L35 53 Z" class="keyhole-slot" />
+                <g class="turning-key">
+                  <circle cx="22" cy="40" r="7" class="key-bow" />
+                  <path d="M29 40 L57 40 M49 40 L49 46 M55 40 L55 48" class="key-shaft" />
+                </g>
+              </svg>
+            </div>
+
+            <form id="diary-lock-form" class="diary-lock-form" autocomplete="off">
+              <label for="diary-password" class="diary-lock-label">
+                Only the Chosen One May Enter
+              </label>
+
+              <div class="diary-input-row">
+                <div class="password-field-wrap">
+                  <input
+                    type="password"
+                    id="diary-password"
+                    class="diary-input"
+                    maxlength="24"
+                    placeholder="Enter password"
+                    aria-label="Diary password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    id="toggle-pass-btn"
+                    class="toggle-pass-btn"
+                    aria-label="Show password"
+                    title="Show or hide password"
+                  >
+                    Show
+                  </button>
+                </div>
+
+                <button type="submit" class="classic-btn classic-btn--primary key-submit-btn">
+                  <svg viewBox="0 0 24 24" class="btn-key-svg" aria-hidden="true">
+                    <circle cx="7.5" cy="12" r="3.5" />
+                    <path d="M11 12 H21 M17 12 V15.5 M20 12 V16.5" />
+                  </svg>
+                  Unlock
+                </button>
+              </div>
+
+              <p class="diary-hint">
+                Hint: Our section name of Class 10.
+              </p>
+
+              <p id="diary-feedback" class="diary-feedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <div id="diary-unlocked-state" class="diary-unlocked-state" hidden>
+              <button type="button" class="classic-btn classic-btn--primary" data-goto="1">
+                PEEK INSIDE <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL II: BIRTHDAY ENVELOPE KEEPSAKE -->
+    <section id="letter" class="panel panel--letter" data-panel="1">
+      <div id="page2-paper-sheet" class="page2-paper-sheet">
+        <div class="page2-stage">
+          <figure class="envelope-postcard-frame" id="page2-card-trigger" title="Tap to crumple & reveal next page">
+            <div class="envelope-art-wrap">
+              <img
+                src="assets/page2-card-hero.jpg"
+                alt="Butter-yellow and powder-blue striped envelope with a cream card inscribed To The Birthday Girl, With Love"
+                class="envelope-art-img"
+              />
+              <div class="envelope-inscription">
+                <span class="inscription-line1">To The Birthday Girl,</span>
+                <span class="inscription-line2">With Love</span>
+                <span class="inscription-ornament" aria-hidden="true">✦</span>
+              </div>
+            </div>
+            <div id="paper-crease-overlay" class="paper-crease-overlay" aria-hidden="true"></div>
+          </figure>
+
+          <button type="button" id="page2-tap-btn" class="classic-btn classic-btn--tap">
+            TAP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL III: BIRTHDAY LETTER -->
+    <section id="birthday-letter" class="panel panel--birthday-letter" data-panel="2">
+      <article class="stationery-card stationery-card--letter">
+        <div class="card-double-border">
+          <div class="letter-meta">
+            <span class="chapter-numeral">Chapter III</span>
+            <span class="letter-date">04.01.2027</span>
+          </div>
+
+          <h2 class="section-title">Happy Birthday, Zohra! ❤️</h2>
+
+          <div class="letter-body">
+            <p class="drop-cap">
+              Thank you for always being there and most importantly for simply
+              existing. I just know you're that one friend with whom I never have
+              to explain my feelings or put them into a thousand words. Even though
+              I'm usually pretty good at expressing them. You understand me, my
+              emotions and everything in between without me having to say much.
+            </p>
+            <p>
+              I love you and I always will. May no distance ever affect what we
+              have and may we always remain this close, no matter where life
+              takes us.
+            </p>
+            <p>
+              I hope you know that you're special and loved, not just today but
+              every single day. ❤️
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL IV: BIRTHDAY SCRAPBOOK COLLAGE -->
+    <section id="reasons" class="panel panel--collage" data-panel="3">
+      <div class="stationery-card stationery-card--collage">
+        <div class="collage-canvas">
+          <!-- Sunburst halftone stars behind collage -->
+          <svg viewBox="0 0 920 520" class="collage-bg-stars" aria-hidden="true">
+            <defs>
+              <pattern id="star-halftone-gold" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="10" height="10" fill="#fce89a" />
+                <circle cx="5" cy="5" r="2.2" fill="#f3cb57" />
+              </pattern>
+              <pattern id="star-halftone-blue" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="10" height="10" fill="#cfe1f4" />
+                <circle cx="5" cy="5" r="2.1" fill="#8fb3d9" />
+              </pattern>
+              <pattern id="bow-gingham" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#d9e7f6" />
+                <rect width="4" height="8" fill="rgba(110, 147, 188, 0.35)" />
+                <rect width="8" height="4" fill="rgba(110, 147, 188, 0.35)" />
+              </pattern>
+            </defs>
+
+            <!-- Left starburst -->
+            <polygon
+              points="180,24 214,126 320,86 254,180 356,228 242,254 274,362 184,296 106,374 118,262 18,236 108,176 58,76 154,126"
+              fill="url(#star-halftone-gold)"
+              stroke="#fffdf5"
+              stroke-width="6"
+              stroke-linejoin="round"
+            />
+            <!-- Center-right starburst -->
+            <polygon
+              points="430,44 456,130 546,102 490,182 572,226 476,244 498,332 424,274 358,338 370,246 286,220 364,170 326,86 404,128"
+              fill="url(#star-halftone-blue)"
+              stroke="#fffdf5"
+              stroke-width="6"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <!-- Left & Center-Left: 5-Slot Photo Collage + Crown + Digital Camera -->
+          <div class="collage-photos-cluster">
+            <!-- Photo 1: Top Crown Polaroid -->
+            <div class="polaroid-wrap polaroid-wrap--crown">
+              <svg viewBox="0 0 120 74" class="collage-crown" aria-hidden="true">
+                <path
+                  d="M16 58 L10 22 L36 38 L60 12 L84 38 L110 22 L104 58 Z"
+                  fill="#dbe3ec"
+                  stroke="#5b6d80"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+                <path d="M16 58 H104 V66 H16 Z" fill="#c3cfd9" stroke="#5b6d80" stroke-width="2.2" />
+                <circle cx="10" cy="19" r="4" fill="#eef3f8" stroke="#5b6d80" stroke-width="2" />
+                <circle cx="60" cy="9" r="4.5" fill="#fdf1b8" stroke="#5b6d80" stroke-width="2" />
+                <circle cx="110" cy="19" r="4" fill="#eef3f8" stroke="#5b6d80" stroke-width="2" />
+                <circle cx="60" cy="44" r="4.5" fill="#7da1c8" />
+              </svg>
+              <div class="polaroid-card photo-slot">
+                <div class="photo-frame">
+                  <img class="slot-img" src="assets/zohra-1.jpg" alt="Zohra photo 1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo 2: Torn-Paper Heart Cutout with Washi Tape -->
+            <div class="heart-cutout-wrap">
+              <span class="washi-tape washi-tape--pinkblue" aria-hidden="true"></span>
+              <div class="heart-photo-card photo-slot">
+                <div class="heart-photo-inner">
+                  <img class="slot-img" src="assets/zohra-2.jpg" alt="Zohra photo 2" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo 3: Right Tilted Polaroid -->
+            <div class="polaroid-wrap polaroid-wrap--right">
+              <div class="polaroid-card photo-slot">
+                <div class="photo-frame">
+                  <img class="slot-img" src="assets/zohra-3.jpg" alt="Zohra photo 3" />
+                </div>
+              </div>
+              <span class="washi-tape washi-tape--gold" aria-hidden="true"></span>
+            </div>
+
+            <!-- Photo 4: Lower-Left Polaroid -->
+            <div class="polaroid-wrap polaroid-wrap--left">
+              <div class="polaroid-card photo-slot">
+                <div class="photo-frame">
+                  <img class="slot-img" src="assets/zohra-4.jpg" alt="Zohra photo 4" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Paper Heart Sticker -->
+            <svg viewBox="0 0 64 60" class="paper-heart-sticker" aria-hidden="true">
+              <path
+                d="M32 54 C32 54 6 38 6 19 C6 9 14 4 22 4 C27 4 30 7 32 11 C34 7 37 4 42 4 C50 4 58 9 58 19 C58 38 32 54 32 54 Z"
+                fill="#8bb0d8"
+                stroke="#fffdf5"
+                stroke-width="3"
+              />
+            </svg>
+
+            <!-- Photo 5: Retro Silver Digital Camera -->
+            <div class="retro-camera">
+              <div class="camera-top-bar">
+                <span class="camera-mp">10.1 MEGA PIXELS</span>
+                <div class="camera-top-pills" aria-hidden="true">
+                  <span class="cam-pill cam-pill--play">▶</span>
+                  <span class="cam-pill cam-pill--rec">●</span>
+                </div>
+              </div>
+
+              <div class="camera-body">
+                <div class="camera-screen photo-slot">
+                  <img class="slot-img" src="assets/zohra-5.jpg" alt="Zohra photo 5" />
+                </div>
+
+                <div class="camera-controls" aria-hidden="true">
+                  <div class="cam-mini-btns">
+                    <span>MENU</span>
+                    <span>DISP</span>
+                  </div>
+                  <div class="cam-dial">
+                    <span class="cam-dial-center">SET</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side: Powder-Blue Ribbon Bow + Cutout "HAPPY BIRTHDAY" + "Zohra" -->
+          <div class="collage-typography-zone">
+            <svg viewBox="0 0 180 190" class="collage-bow-sticker" aria-hidden="true">
+              <path
+                d="M90 66 C56 26, 12 36, 22 72 C32 104, 68 88, 90 66 Z"
+                fill="url(#bow-gingham)"
+                stroke="#fffdf5"
+                stroke-width="5"
+              />
+              <path
+                d="M90 66 C124 26, 168 36, 158 72 C148 104, 112 88, 90 66 Z"
+                fill="url(#bow-gingham)"
+                stroke="#fffdf5"
+                stroke-width="5"
+              />
+              <path
+                d="M84 74 C66 112, 48 148, 34 176 L58 170 C70 142, 82 108, 90 78 Z"
+                fill="url(#bow-gingham)"
+                stroke="#fffdf5"
+                stroke-width="4"
+              />
+              <path
+                d="M96 74 C114 112, 132 148, 146 176 L122 170 C110 142, 98 108, 90 78 Z"
+                fill="url(#bow-gingham)"
+                stroke="#fffdf5"
+                stroke-width="4"
+              />
+              <ellipse cx="90" cy="68" rx="13" ry="11" fill="#8bb0d8" stroke="#fffdf5" stroke-width="4" />
+            </svg>
+
+            <div class="cutout-headline" aria-label="Happy Birthday">
+              <div class="cutout-row cutout-row--happy">
+                <span class="cut-tile cut-t1">H</span>
+                <span class="cut-tile cut-t2">A</span>
+                <span class="cut-tile cut-t3">P</span>
+                <span class="cut-tile cut-t4">P</span>
+                <span class="cut-tile cut-t5">y</span>
+              </div>
+              <div class="cutout-row cutout-row--birthday">
+                <span class="cut-tile cut-b1">B</span>
+                <span class="cut-tile cut-b2">i</span>
+                <span class="cut-tile cut-b3">r</span>
+                <span class="cut-tile cut-b4">t</span>
+                <span class="cut-tile cut-b5">H</span>
+                <span class="cut-tile cut-b6">d</span>
+                <span class="cut-tile cut-b7">a</span>
+                <span class="cut-tile cut-b8">y</span>
+              </div>
+            </div>
+
+            <div class="zohra-brush-badge">
+              <span class="zohra-script-name">Zohra</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL V: HAPPY BIRTHDAY CROWN PHOTO BOOTH -->
+    <section id="crown-booth" class="panel panel--booth" data-panel="4">
+      <div class="stationery-card stationery-card--booth">
+        <div class="card-double-border booth-layout">
+          <div class="booth-polaroid">
+            <div class="booth-viewfinder" id="booth-viewfinder">
+              <video id="booth-video" autoplay playsinline muted></video>
+              <img id="booth-upload-img" alt="Uploaded birthday snapshot" hidden />
+              <canvas id="booth-captured-canvas" hidden></canvas>
+
+              <!-- Upgraded Live Filter Layer (Sparkles, Ribbon Frame, Crown) -->
+              <div id="booth-fx-layer" class="booth-fx-layer filter-royal" aria-hidden="true">
+                <span class="fx-sparkle fx-s1">✦</span>
+                <span class="fx-sparkle fx-s2">✧</span>
+                <span class="fx-sparkle fx-s3">✦</span>
+                <span class="fx-sparkle fx-s4">♥</span>
+                <span class="fx-sparkle fx-s5">✧</span>
+                <span class="fx-badge-date">04.01.2027</span>
+                <svg viewBox="0 0 64 40" class="fx-bow fx-bow-tl">
+                  <path d="M32 20 C22 8, 8 10, 12 20 C16 28, 26 24, 32 20 Z" />
+                  <path d="M32 20 C42 8, 56 10, 52 20 C48 28, 38 24, 32 20 Z" />
+                  <path d="M31 22 C26 28, 22 34, 18 37" />
+                  <path d="M33 22 C38 28, 42 34, 46 37" />
+                  <circle cx="32" cy="20" r="3.2" />
+                </svg>
+                <svg viewBox="0 0 64 40" class="fx-bow fx-bow-tr">
+                  <path d="M32 20 C22 8, 8 10, 12 20 C16 28, 26 24, 32 20 Z" />
+                  <path d="M32 20 C42 8, 56 10, 52 20 C48 28, 38 24, 32 20 Z" />
+                  <path d="M31 22 C26 28, 22 34, 18 37" />
+                  <path d="M33 22 C38 28, 42 34, 46 37" />
+                  <circle cx="32" cy="20" r="3.2" />
+                </svg>
+              </div>
+
+              <!-- Happy Birthday Crown Overlay -->
+              <div id="booth-crown-overlay" class="booth-crown-overlay" aria-hidden="true">
+                <svg viewBox="0 0 260 124" class="hb-crown-svg">
+                  <defs>
+                    <linearGradient id="crownGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fff8cc" />
+                      <stop offset="48%" stop-color="#f0c75e" />
+                      <stop offset="100%" stop-color="#c99327" />
+                    </linearGradient>
+                    <linearGradient id="crownBlue" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#eaf3fc" />
+                      <stop offset="50%" stop-color="#8cb2d9" />
+                      <stop offset="100%" stop-color="#4e749e" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Soft halo glow behind crown -->
+                  <ellipse cx="130" cy="64" rx="108" ry="42" fill="rgba(255, 244, 184, 0.28)" />
+                  <path
+                    d="M28 96 L16 36 L68 62 L100 18 L130 52 L160 18 L192 62 L244 36 L232 96 Z"
+                    fill="url(#crownGold)"
+                    stroke="#6a4d12"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                  />
+                  <rect x="28" y="94" width="204" height="16" rx="5" fill="#dfae3e" stroke="#6a4d12" stroke-width="2.5" />
+                  <circle cx="16" cy="32" r="6.5" fill="#fff8d6" stroke="#6a4d12" stroke-width="2" />
+                  <circle cx="100" cy="15" r="7" fill="url(#crownBlue)" stroke="#46688e" stroke-width="2" />
+                  <circle cx="130" cy="48" r="6" fill="#fff8d6" stroke="#6a4d12" stroke-width="2" />
+                  <circle cx="160" cy="15" r="7" fill="url(#crownBlue)" stroke="#46688e" stroke-width="2" />
+                  <circle cx="244" cy="32" r="6.5" fill="#fff8d6" stroke="#6a4d12" stroke-width="2" />
+                  <circle cx="130" cy="76" r="6.5" fill="#6e93bc" stroke="#fffdf5" stroke-width="2" />
+                  <text
+                    x="130"
+                    y="105"
+                    text-anchor="middle"
+                    font-family="Playfair Display, Georgia, serif"
+                    font-size="9.5"
+                    font-weight="700"
+                    letter-spacing="2.4"
+                    fill="#3e2b07"
+                  >
+                    HAPPY BIRTHDAY
+                  </text>
+                </svg>
+              </div>
+
+              <div id="booth-idle-msg" class="booth-idle-msg">
+                <span class="booth-cam-icon" aria-hidden="true">📷</span>
+                <p>Click <strong>Start Camera</strong> to pose with your Happy Birthday Crown filter, or upload a photo.</p>
+              </div>
+
+              <div id="booth-flash" class="booth-flash" aria-hidden="true"></div>
+            </div>
+
+            <div class="booth-polaroid-strip">
+              <span class="booth-strip-title">Happy Birthday, Zohra!</span>
+              <span class="booth-credit">BY RIDDY</span>
+            </div>
+          </div>
+
+          <div class="booth-controls-panel">
+            <span class="chapter-numeral">Chapter V</span>
+            <h2 class="section-title booth-heading">Birthday Crown Booth</h2>
+
+            <div class="note-caution booth-caution" role="alert">
+              <strong>⚠ Caution:</strong> Save your picture after clicking it—otherwise your photo will be erased!
+            </div>
+
+            <div class="filter-chips" role="group" aria-label="Birthday Filters">
+              <button type="button" class="mood-chip filter-chip is-selected" data-filter="royal">Royal Sparkle</button>
+              <button type="button" class="mood-chip filter-chip" data-filter="ribbon">Ribbon Glow</button>
+              <button type="button" class="mood-chip filter-chip" data-filter="golden">Golden Hour</button>
+            </div>
+
+            <div class="crown-adjusters">
+              <label class="adjuster-row">
+                <span>Crown Height</span>
+                <input type="range" id="crown-y-range" min="0" max="42" value="8" />
+              </label>
+              <label class="adjuster-row">
+                <span>Crown Size</span>
+                <input type="range" id="crown-scale-range" min="65" max="135" value="100" />
+              </label>
+            </div>
+
+            <div class="booth-btn-group">
+              <button type="button" id="booth-start-btn" class="classic-btn classic-btn--primary">
+                Start Camera
+              </button>
+              <button type="button" id="booth-capture-btn" class="classic-btn classic-btn--primary" hidden>
+                Click Picture
+              </button>
+              <button type="button" id="booth-retake-btn" class="classic-btn classic-btn--ghost" hidden>
+                Retake
+              </button>
+              <button type="button" id="booth-save-btn" class="classic-btn classic-btn--primary" hidden>
+                Save Picture
+              </button>
+              <button type="button" id="booth-upload-btn" class="classic-btn classic-btn--ghost">
+                Upload Photo
+              </button>
+            </div>
+
+            <p id="booth-status" class="booth-status" aria-live="polite"></p>
+            <p class="booth-credit-note">Crafted with love · <strong>BY RIDDY</strong></p>
+
+            <input type="file" id="booth-file-input" accept="image/*" hidden />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL VI: INTERACTIVE BIRTHDAY CAKE (BLOW CANDLES & CUT CAKE) -->
+    <section id="cake-page" class="panel panel--cake" data-panel="5">
+      <div class="stationery-card stationery-card--cake">
+        <div class="card-double-border cake-card-inner">
+          <span class="chapter-numeral">Chapter VI</span>
+          <h2 class="section-title">Make a Wish, Zohra</h2>
+          <p id="cake-prompt" class="cake-prompt">First, blow out the birthday candles!</p>
+
+          <div class="cake-stage" id="cake-stage">
+            <!-- Animated Cake Knife -->
+            <div id="cake-knife" class="cake-knife" aria-hidden="true">
+              <svg viewBox="0 0 180 48" class="knife-svg">
+                <path d="M12 22 L116 14 L122 26 L12 28 Z" fill="#e8eef4" stroke="#627385" stroke-width="2" />
+                <rect x="118" y="16" width="52" height="12" rx="6" fill="#7da1c8" stroke="#46688e" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- Interactive SVG Two-Tier Birthday Cake -->
+            <svg viewBox="0 0 360 280" class="birthday-cake-svg" id="birthday-cake-svg" role="img" aria-label="Birthday cake with candles">
+              <defs>
+                <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255, 224, 110, 0.75)" />
+                  <stop offset="100%" stop-color="rgba(255, 224, 110, 0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Porcelain Cake Stand -->
+              <ellipse cx="180" cy="252" rx="128" ry="16" fill="#eef4fa" stroke="#8bb0d8" stroke-width="2.5" />
+              <rect x="164" y="232" width="32" height="22" rx="6" fill="#dce8f5" stroke="#8bb0d8" stroke-width="2" />
+              <ellipse cx="180" cy="230" rx="138" ry="18" fill="#fffef8" stroke="#8bb0d8" stroke-width="2.5" />
+
+              <!-- Main Cake Body (Left + Right halves separate slightly when cut!) -->
+              <g class="cake-left-half">
+                <rect x="76" y="156" width="106" height="72" rx="12" fill="#fdf1c0" stroke="#c9a555" stroke-width="2" />
+                <path d="M76 172 Q94 188 112 172 Q130 188 148 172 Q166 188 182 174 L182 156 L76 156 Z" fill="#fffdf6" />
+                <rect x="106" y="102" width="76" height="56" rx="10" fill="#fce89a" stroke="#c9a555" stroke-width="2" />
+                <path d="M106 116 Q124 130 142 116 Q160 130 182 118 L182 102 L106 102 Z" fill="#fffdf6" />
+                <!-- Powder-blue ribbon trim -->
+                <rect x="76" y="214" width="106" height="10" fill="#8bb0d8" />
+                <rect x="106" y="148" width="76" height="8" fill="#8bb0d8" />
+              </g>
+
+              <g class="cake-right-half">
+                <rect x="180" y="156" width="104" height="72" rx="12" fill="#fdf1c0" stroke="#c9a555" stroke-width="2" />
+                <path d="M180 174 Q198 188 216 172 Q234 188 252 172 Q268 188 284 172 L284 156 L180 156 Z" fill="#fffdf6" />
+                <rect x="180" y="102" width="74" height="56" rx="10" fill="#fce89a" stroke="#c9a555" stroke-width="2" />
+                <path d="M180 118 Q198 130 216 116 Q236 130 254 116 L254 102 L180 102 Z" fill="#fffdf6" />
+                <rect x="180" y="214" width="104" height="10" fill="#8bb0d8" />
+                <rect x="180" y="148" width="74" height="8" fill="#8bb0d8" />
+              </g>
+
+              <!-- Cut Slice Revealed on Separation -->
+              <g class="cake-cut-slice">
+                <ellipse cx="308" cy="242" rx="34" ry="9" fill="#fffef8" stroke="#8bb0d8" stroke-width="2" />
+                <polygon points="286,238 326,238 326,204 286,214" fill="#fdf1c0" stroke="#c9a555" stroke-width="1.8" />
+                <polygon points="286,214 326,204 316,196 286,206" fill="#fffdf6" stroke="#c9a555" stroke-width="1.5" />
+                <line x1="286" y1="224" x2="326" y2="220" stroke="#8bb0d8" stroke-width="4" />
+              </g>
+
+              <!-- Sprinkles -->
+              <g fill="#6e93bc">
+                <circle cx="122" cy="196" r="3" />
+                <circle cx="152" cy="192" r="3" />
+                <circle cx="212" cy="194" r="3" />
+                <circle cx="248" cy="198" r="3" />
+                <circle cx="136" cy="134" r="2.8" />
+                <circle cx="222" cy="134" r="2.8" />
+              </g>
+
+              <!-- Three Candles -->
+              <g class="cake-candles">
+                <!-- Candle 1 -->
+                <rect x="132" y="64" width="12" height="40" rx="3" fill="#b7d2ed" stroke="#46688e" stroke-width="1.8" />
+                <line x1="138" y1="64" x2="138" y2="56" stroke="#2f3a46" stroke-width="2" />
+                <g class="candle-flame">
+                  <circle cx="138" cy="46" r="18" fill="url(#flameGlow)" />
+                  <path d="M138 32 C145 42, 145 53, 138 55 C131 53, 131 42, 138 32 Z" fill="#ffb830" />
+                  <path d="M138 40 C141 46, 141 52, 138 54 C135 52, 135 46, 138 40 Z" fill="#fff8c8" />
+                </g>
+                <path class="candle-smoke" d="M138 54 Q132 42 140 30 Q146 20 138 10" fill="none" stroke="#9aa8b8" stroke-width="2.2" stroke-linecap="round" />
+
+                <!-- Candle 2 (Center) -->
+                <rect x="174" y="56" width="12" height="48" rx="3" fill="#fbe48f" stroke="#b58c38" stroke-width="1.8" />
+                <line x1="180" y1="56" x2="180" y2="48" stroke="#2f3a46" stroke-width="2" />
+                <g class="candle-flame">
+                  <circle cx="180" cy="38" r="20" fill="url(#flameGlow)" />
+                  <path d="M180 24 C187 34, 187 45, 180 47 C173 45, 173 34, 180 24 Z" fill="#ffb830" />
+                  <path d="M180 32 C183 38, 183 44, 180 46 C177 44, 177 38, 180 32 Z" fill="#fff8c8" />
+                </g>
+                <path class="candle-smoke" d="M180 46 Q186 34 178 22 Q172 12 180 2" fill="none" stroke="#9aa8b8" stroke-width="2.2" stroke-linecap="round" />
+
+                <!-- Candle 3 -->
+                <rect x="216" y="64" width="12" height="40" rx="3" fill="#b7d2ed" stroke="#46688e" stroke-width="1.8" />
+                <line x1="222" y1="64" x2="222" y2="56" stroke="#2f3a46" stroke-width="2" />
+                <g class="candle-flame">
+                  <circle cx="222" cy="46" r="18" fill="url(#flameGlow)" />
+                  <path d="M222 32 C229 42, 229 53, 222 55 C215 53, 215 42, 222 32 Z" fill="#ffb830" />
+                  <path d="M222 40 C225 46, 225 52, 222 54 C219 52, 219 46, 222 40 Z" fill="#fff8c8" />
+                </g>
+                <path class="candle-smoke" d="M222 54 Q228 42 220 30 Q214 20 222 10" fill="none" stroke="#9aa8b8" stroke-width="2.2" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="cake-actions">
+            <button type="button" id="blow-candles-btn" class="classic-btn classic-btn--primary">
+              Blow Candles
+            </button>
+            <button type="button" id="mic-blow-btn" class="classic-btn classic-btn--ghost">
+              Blow Into Mic
+            </button>
+            <button type="button" id="cut-cake-btn" class="classic-btn classic-btn--primary" hidden>
+              Cut the Cake
+            </button>
+            <button type="button" id="reset-cake-btn" class="classic-btn classic-btn--ghost" hidden>
+              Relight Candles
+            </button>
+          </div>
+          <p id="cake-status" class="cake-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL VII: VIDEO RECORDING STUDIO WITH POPPING GAME FILTER -->
+    <section id="video-game-page" class="panel panel--video-game" data-panel="6">
+      <div class="stationery-card stationery-card--vg">
+        <div class="card-double-border vg-studio">
+          <div class="letter-meta vg-meta">
+            <span class="chapter-numeral">Chapter VII · Birthday Filter Cam</span>
+            <span id="vlog-rec-badge" class="rec-badge" hidden>● REC <span id="vlog-timer">00:00</span></span>
+          </div>
+
+          <div class="vlog-frame" id="vlog-frame">
+            <video id="vlog-live-video" autoplay playsinline muted></video>
+            <video id="vlog-playback-video" controls playsinline hidden></video>
+
+            <!-- Pop-up Birthday Filter & Number Game Overlay inside Video Screen -->
+            <div id="vlog-filter-hud" class="vlog-filter-hud" hidden>
+              <div class="vlog-filter-top">
+                <span class="vlog-filter-tag">✦ Birthday Filter · 04.01.2027</span>
+                <span class="vlog-filter-credit">BY RIDDY</span>
+              </div>
+
+              <div id="vlog-game-popup" class="vlog-game-popup">
+                <!-- Step 1: Choose Her Age -->
+                <div id="vlog-age-step" class="vlog-age-step">
+                  <span class="popup-title">Choose Your Birthday Age</span>
+                  <div class="age-stepper">
+                    <button type="button" id="age-minus-btn" class="age-step-btn" aria-label="Decrease age">−</button>
+                    <span id="age-display" class="age-display">21</span>
+                    <button type="button" id="age-plus-btn" class="age-step-btn" aria-label="Increase age">+</button>
+                    <button type="button" id="age-confirm-btn" class="classic-btn classic-btn--primary age-go-btn">
+                      Lock Age
+                    </button>
+                  </div>
+                  <p id="age-fact" class="popup-sub">Pick your age to pop open the Number Game!</p>
+                </div>
+
+                <!-- Step 2: Birthday Number Game Filter -->
+                <div id="number-game-box" class="vlog-game-step" hidden>
+                  <div class="popup-head-row">
+                    <span id="popup-age-pill" class="popup-age-pill">Age 21</span>
+                    <div class="game-mode-tabs">
+                      <button type="button" class="mood-chip game-tab is-selected" data-game="hunt">Number Hunt</button>
+                      <button type="button" class="mood-chip game-tab" data-game="mind">Mind Reader</button>
+                    </div>
+                    <button type="button" id="age-change-btn" class="popup-link-btn">Change Age</button>
+                  </div>
+
+                  <!-- Game A: Lucky Number Hunt 1..Age -->
+                  <div id="game-hunt-panel" class="game-panel">
+                    <p id="hunt-prompt" class="popup-prompt">
+                      Guess the secret number (<strong>1</strong>–<strong id="hunt-max-age">21</strong>)!
+                    </p>
+                    <div class="hunt-input-row">
+                      <input
+                        type="number"
+                        id="hunt-guess-input"
+                        class="diary-input hunt-input"
+                        min="1"
+                        max="99"
+                        placeholder="Guess"
+                      />
+                      <button type="button" id="hunt-guess-btn" class="classic-btn classic-btn--primary popup-btn">
+                        Guess
+                      </button>
+                      <button type="button" id="hunt-reset-btn" class="classic-btn classic-btn--ghost popup-btn" hidden>
+                        Play Again
+                      </button>
+                    </div>
+                    <p id="hunt-feedback" class="popup-feedback" aria-live="polite"></p>
+                  </div>
+
+                  <!-- Game B: Mind Reader Number Trick -->
+                  <div id="game-mind-panel" class="game-panel" hidden>
+                    <p id="mind-step-text" class="popup-prompt">
+                      Think of any number from <strong>1 to 9</strong> in your head. Ready?
+                    </p>
+                    <div class="mind-actions">
+                      <button type="button" id="mind-next-btn" class="classic-btn classic-btn--primary popup-btn">
+                        Next Step →
+                      </button>
+                      <button type="button" id="mind-reset-btn" class="classic-btn classic-btn--ghost popup-btn" hidden>
+                        Try Again
+                      </button>
+                    </div>
+                    <p id="mind-feedback" class="popup-feedback" aria-live="polite"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="vlog-idle-msg" class="booth-idle-msg">
+              <span class="booth-cam-icon" aria-hidden="true">🎥</span>
+              <p>Click <strong>Start Video Cam</strong> and hit <strong>Start Recording</strong>—the Age &amp; Number Game will pop up right on your video screen as a filter!</p>
+            </div>
+          </div>
+
+          <div class="note-caution vg-caution" role="alert">
+            <strong>⚠ Caution:</strong> Save your recorded video before leaving or refreshing—otherwise it will be erased!
+          </div>
+
+          <div class="booth-btn-group vg-controls-row">
+            <button type="button" id="vlog-cam-btn" class="classic-btn classic-btn--primary">
+              Start Video Cam
+            </button>
+            <button type="button" id="vlog-record-btn" class="classic-btn classic-btn--primary" hidden>
+              Start Recording
+            </button>
+            <button type="button" id="vlog-stop-btn" class="classic-btn classic-btn--ghost" hidden>
+              Stop Recording
+            </button>
+            <button type="button" id="vlog-retake-btn" class="classic-btn classic-btn--ghost" hidden>
+              Record Again
+            </button>
+            <button type="button" id="vlog-save-btn" class="classic-btn classic-btn--primary" hidden>
+              Save Video
+            </button>
+            <button type="button" id="vlog-preview-filter-btn" class="classic-btn classic-btn--ghost" hidden>
+              Preview Filter
+            </button>
+          </div>
+          <p id="vlog-status" class="booth-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL VIII: ZOHRA'S THOUGHTS & REVIEW (SHIFTED FROM 7TH TO 8TH, MUST SAVE OR ERASED) -->
+    <section id="thoughts-page" class="panel panel--thoughts" data-panel="7">
+      <article class="stationery-card stationery-card--thoughts">
+        <div class="card-double-border">
+          <div class="letter-meta">
+            <span class="chapter-numeral">Chapter VIII</span>
+            <span class="letter-date" id="note-save-badge">Not Saved Yet</span>
+          </div>
+
+          <h2 class="section-title">AKHN BOLO TOMAR ESHB KEMON LEGECHE?</h2>
+          <p class="thoughts-subtitle">
+            OHH HAEE SHUBHO JONMODIN EXAM SHESH KOREI COMING, LOVE YOUUUUU!!
+          </p>
+
+          <div class="note-caution" role="alert">
+            <strong>⚠ Caution:</strong> You must click <strong>Save My Note</strong> below—otherwise your writing will be erased when you close or refresh the page!
+          </div>
+
+          <div class="mood-chips" role="group" aria-label="Quick feelings">
+            <button type="button" class="mood-chip" data-mood="Loved every page! ♥">Loved every page! ♥</button>
+            <button type="button" class="mood-chip" data-mood="Made me smile so much">Made me smile so much</button>
+            <button type="button" class="mood-chip" data-mood="So thoughtful &amp; sweet">So thoughtful &amp; sweet</button>
+          </div>
+
+          <textarea
+            id="zohra-note-input"
+            class="zohra-note-input"
+            rows="5"
+            placeholder="Write your thoughts here, Zohra..."
+            aria-label="Write your thoughts about the website"
+          ></textarea>
+
+          <div class="thoughts-actions">
+            <button type="button" id="save-note-btn" class="classic-btn classic-btn--primary">
+              Save My Note
+            </button>
+            <button type="button" id="download-note-btn" class="classic-btn classic-btn--ghost">
+              Download Copy (.txt)
+            </button>
+          </div>
+          <p id="note-feedback" class="note-feedback" aria-live="polite"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation & Ribbon Progress Bar -->
+  <footer class="site-footer">
+    <div class="scroll-controls">
+      <button type="button" id="prev-btn" class="arrow-btn" aria-label="Previous chapter">
+        ← Prev
+      </button>
+
+      <div class="progress-ribbon-wrap" aria-hidden="true">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span class="scroll-hint">Scroll wheel, drag, or use ← → keys</span>
+      </div>
+
+      <button type="button" id="next-btn" class="arrow-btn" aria-label="Next chapter">
+        Next →
+      </button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
